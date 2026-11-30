@@ -46,6 +46,15 @@ def main() -> int:
             s = np.bincount(ci, weights=d, minlength=len(cats))
             boots = s[draws].sum(axis=1) / n_c[draws].sum(axis=1)
             res[f"{a}_minus_{b}"] = {"delta": float(d.mean()), "ci95": [float(np.quantile(boots, .025)), float(np.quantile(boots, .975))]}
+        # context checks alone: trials whose emitted preconditions full XAIR rejects as malformed
+        # (an unsupported bare path such as defect.absent) take the freshness-only outcome instead
+        malformed = np.array([str(r.get("xair_reason") or "").startswith("precondition_failed: unsupported") for r in rows])
+        d = np.array([0.0 if m else u(r, "xair") - u(r, "freshness_only") for r, m in zip(rows, malformed)])
+        s = np.bincount(ci, weights=d, minlength=len(cats))
+        boots = s[draws].sum(axis=1) / n_c[draws].sum(axis=1)
+        res["n_malformed_preconditions"] = int(malformed.sum())
+        res["context_checks_minus_freshness_only"] = {
+            "delta": float(d.mean()), "ci95": [float(np.quantile(boots, .025)), float(np.quantile(boots, .975))]}
         out[rate] = res
         print(rate, {k: v for k, v in res.items() if k.startswith("xair")})
     (RESULTS_DIR / args.out).write_text(json.dumps(out, indent=2) + "\n")

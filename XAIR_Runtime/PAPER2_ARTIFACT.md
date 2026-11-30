@@ -1,7 +1,7 @@
 # Paper 2 artifact (B1–B5)
 
 Manuscript: *Release-Time Validation of Vision-Language Model Actions in Cyber-Physical Systems:
-Architecture, Replay, and Software-in-the-Loop Evaluation*.
+Replay and Software-in-the-Loop Evaluation*.
 Public repository: https://github.com/ProSoDiAC/LD2-ai-native-action-intents
 
 This artifact reproduces every offline (CPU) number of the manuscript from the cached
@@ -58,6 +58,7 @@ cd XAIR_Runtime
 | Constrained decoding (7B) and Qwen3-VL 8B on the test frames, B2 reference cell at own and original 7B ages | `run_paper2_constrained_newer.py` | `paper2_constrained_newer.json` |
 | Additional contrasts: XAIR minus schema+freshness in every sensitivity row, λ* with over-conservative costs, grounding on decidable frames, recheck split into age and predicate parts with the analytic in-queue drift share, confidence-threshold gate, Qwen3-VL with the integrator-declared predicate | `run_paper2_audit_extras.py` | `paper2_audit_extras.json` |
 | Exact expectation over drift at the reference cell (no drift seeds), frame- and category-cluster intervals, Monte Carlo error of the five-seed replay, adverse publications split into safety-relevant and conservative, reweighting to defect prevalences of 1–50% and per use case, perception-free nominal producer and its paired contrast with the 7B model | `run_paper2_expectation_prevalence.py` | `paper2_expectation_prevalence.json` |
+| Matched-volume random revocation (context-blind gate revoking the same share of publications as each check), category-cluster intervals of the reference-cell contrasts, conservative share among misgrounded full-XAIR publications (1 - h), and the same comparison under Poisson and job-shop drift | `run_paper2_matched_revocation.py` | `paper2_matched_revocation.json` |
 | Benign races in the queue (invalidating, predicate-preserving, irrelevant changes): global-version, read-set-version, semantic, and full-XAIR rechecks | `run_paper2_benign_races.py` | `paper2_benign_races.json` |
 | Drift-rate figure | `plot_drift_rate_curve.py` | `journal/figures/drift_rate_curve.pdf` (generated locally; `journal/` is not published) |
 | Break-even weight λ* per producer (figure) | `plot_break_even.py` | `journal/figures/break_even.pdf` (generated locally; `journal/` is not published) |
@@ -65,7 +66,7 @@ cd XAIR_Runtime
 | Latency gap per image source and origin of the 7B schema-validity drop (review checks) | `run_paper2_latency_schema_checks.py` | printed to stdout (cited in the Results text) |
 | Live check with an OPC UA cell in the loop (7B live on 200 test frames at drift rates 0.05, 0.2 and 1 per s; freshness-only and full XAIR run concurrently on the same drifting world and each is judged by the node value read right after its own commit, with a synchronised-trials subset reported; XAIR gate behind HTTP, OPC UA server and bridge from `../live_cell_ld1clone`) | start a Redis container, `uvicorn xair.adapters.http_server:app --port 18090` with `REDIS_URL`, and `live_cell_ld1clone/simulation/opcua_hil_bridge.py --daemon --port 4841` with `XAIR_URL`; then `run_paper2_live_opcua.py --rate R --out paper2_live_opcua_rR.json` | `paper2_live_opcua_r{0.05,0.2,1.0}.json` |
 | B1 grounding with category-cluster inference (27 categories, 10,000 resamples, original and corrected prompts, five models) | `run_paper2_b1_cluster.py` | `paper2_b1_cluster.json` |
-| Category-cluster bootstrap of the live OPC UA contrasts | `run_paper2_live_cluster.py` | `paper2_live_cluster.json` |
+| Category-cluster bootstrap of the live OPC UA contrasts, and the contrast of the line-state checks alone (trials with malformed preconditions keep the freshness-only outcome) | `run_paper2_live_cluster.py` | `paper2_live_cluster.json` |
 | Graphical abstract (problem → gate → three outcomes, gain versus drift rate) | `plot_graphical_abstract.py --out ../journal/submission` | `graphical_abstract.{png,pdf}` |
 | Figures | `plot_paper2_figures.py` | `journal/figures/` or `results/figures/` |
 

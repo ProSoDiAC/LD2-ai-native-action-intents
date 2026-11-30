@@ -101,6 +101,7 @@ $PY experiments/run_paper2_audit_extras.py
 $PY experiments/run_paper2_b1_cluster.py
 $PY experiments/run_paper2_live_cluster.py
 $PY experiments/run_paper2_expectation_prevalence.py
+$PY experiments/run_paper2_matched_revocation.py
 $PY experiments/run_paper2_benign_races.py
 
 echo "[reproduce] summaries of the archived live checks (fidelity, gate latency)"

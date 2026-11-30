@@ -15,6 +15,14 @@
         -0.19689119170984457,
         -0.004901960784313725
       ]
+    },
+    "n_malformed_preconditions": 5,
+    "context_checks_minus_freshness_only": {
+      "delta": 0.025,
+      "ci95": [
+        0.0,
+        0.08108108108108109
+      ]
     }
   },
   "0.2": {
@@ -33,6 +41,14 @@
         0.0,
         0.0
       ]
+    },
+    "n_malformed_preconditions": 5,
+    "context_checks_minus_freshness_only": {
+      "delta": 0.05,
+      "ci95": [
+        0.0,
+        0.16216216216216217
+      ]
     }
   },
   "1.0": {
@@ -50,6 +66,14 @@
       "ci95": [
         0.0,
         0.0
+      ]
+    },
+    "n_malformed_preconditions": 2,
+    "context_checks_minus_freshness_only": {
+      "delta": 0.025,
+      "ci95": [
+        0.0,
+        0.08108108108108109
       ]
     }
   }

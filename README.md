@@ -2,7 +2,7 @@
 
 Code, data pointers and results for
 *Release-Time Validation of Vision-Language Model Actions in Cyber-Physical Systems:
-Architecture, Replay, and Software-in-the-Loop Evaluation*. Vision-language models (VLMs)
+Replay and Software-in-the-Loop Evaluation*. Vision-language models (VLMs)
 propose actions as AI-native AIS intents; the XAIR runtime validates each one against
 current context before publication. On a stratified 2,000-frame VisA / MVTec AD corpus the
 evaluation comprises blind grounding (B1), the validity frontier of the publication paths
