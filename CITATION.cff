@@ -1,20 +1,31 @@
 cff-version: 1.2.0
 title: "XAIR runtime, replay harness, perception outputs and result files for release-time validation of actions proposed by vision-language models"
 message: "If you use this software, please cite it as below."
+type: software
 authors:
   - family-names: "D'Agati"
     given-names: "Luca"
+    orcid: "https://orcid.org/0000-0002-9992-4179"
+    affiliation: "University of Messina; CINI"
   - family-names: "Mirto"
     given-names: "Fabio Orazio"
+    orcid: "https://orcid.org/0009-0001-5830-1901"
+    affiliation: "University of Messina"
   - family-names: "Tricomi"
     given-names: "Giuseppe"
+    orcid: "https://orcid.org/0000-0003-3837-8730"
+    affiliation: "University of Messina; CINI"
   - family-names: "Merlino"
     given-names: "Giovanni"
+    orcid: "https://orcid.org/0000-0002-1469-7860"
+    affiliation: "University of Messina; CINI"
 license: Apache-2.0
 repository-code: "https://github.com/ProSoDiAC/LD2-ai-native-action-intents"
+date-released: 2026-11-30
 keywords:
+  - vision-language models
   - runtime assurance
-  - execution-time validation
+  - release-time validation
   - action intent
-  - ROS 2
-  - cyber-physical systems
+  - industrial cyber-physical systems
+  - industrial anomaly detection
