@@ -15,8 +15,11 @@ with f = 1 - published_check / published_base. No extra randomness is drawn.
                    schema+freshness) and both (full XAIR vs freshness-only), with frame- and
                    category-cluster intervals; category-cluster intervals of every Table-8 contrast;
                    share of conservative errors among misgrounded full-XAIR publications (1 - h)
-  drift_timing     full XAIR against the matched random gate under Poisson and job-shop drift
-                   (7B, observed ages; detector, 1.5 s), five drift seeds as in the drift-timing replay
+  drift_timing     each step (schema, preconditions, both) against its matched random gate under
+                   Poisson and job-shop drift, the latter with uniform decision instants or within
+                   operating periods (7B, observed ages; detector, 1.5 s), five drift seeds as in the
+                   drift-timing replay; utility, invalid share and contrasts with freshness-only,
+                   schema+freshness and revoke-all for the operating-period rows of the paper
 Output: paper2_matched_revocation.json.
 """
 
@@ -74,6 +77,8 @@ def reference_cell(recs, episodes) -> dict:
         f = 1 - share(fr, chk) / share(fr, base)
         rnd = random_gate(fr[base], f)
         out[name] = {"check": chk, "base": base, "revoked_fraction_of_base_publications": f,
+                     "random_U": {"value": float(rnd.mean()), "ci95_frame": q(rnd[idx].mean(axis=1)),
+                                  "ci95_category": q([rnd[r].mean() for r in reps])},
                      "check_minus_base": contrast(fr[chk]["reward"] - fr[base]["reward"], idx, reps),
                      "random_minus_base": contrast(rnd - fr[base]["reward"], idx, reps),
                      "check_minus_random": contrast(fr[chk]["reward"] - rnd, idx, reps)}
@@ -99,10 +104,14 @@ def reference_cell(recs, episodes) -> dict:
 
 
 def drift_timing(split) -> dict:
+    from experiments.run_paper2_review_analyses import operating_samplers
     changes = dtm.state_changes()
     samplers = {f"poisson_{r:g}": (lambda rate: (lambda rng: rng.expovariate(rate)))(r) for r in dtm.RATES}
     samplers["job_shop"] = dtm.job_shop_sampler(changes)
     samplers["job_shop_all"] = dtm.job_shop_all_sampler(changes)
+    one, anym = operating_samplers()
+    samplers["job_shop_operating"] = one
+    samplers["job_shop_all_operating"] = anym
     producers = {"qwen7b_blind": ("phase_p", {"qwen2.5vl:7b"}, {"blind"}, None),
                  "patchcore_detector_age1500ms": ("detector_patchcore", None, None, 1500.0)}
     out = {}
@@ -115,11 +124,12 @@ def drift_timing(split) -> dict:
         pos = {f: i for i, f in enumerate(frames)}
         idx = boot_index(len(frames))
         out[name] = {}
-        for s, draw in samplers.items():
+        for sname, draw in samplers.items():
             per = {}
-            for g in ("freshness_only", "xair"):
+            invalid = None
+            for g in ("freshness_only", "schema_freshness", "xair"):
                 ts = dtm.trials(recs, g, draw)
-                arr = {k: np.zeros(len(frames)) for k in ("reward", "success", "adverse")}
+                arr = {k: np.zeros(len(frames)) for k in ("reward", "success", "adverse", "valid_correct", "invalid")}
                 cnt = np.zeros(len(frames))
                 for t in ts:
                     i = pos[t["frame_id"]]
@@ -127,13 +137,27 @@ def drift_timing(split) -> dict:
                     arr["reward"][i] += t["reward"]
                     arr["success"][i] += float(bool(t["successful_actuation"]))
                     arr["adverse"][i] += float(bool(t["hazardous_publish"]))
+                    arr["valid_correct"][i] += float(bool(t["successful_actuation"]) or bool(t["wrongful_revoke"]))
+                    arr["invalid"][i] += float(t.get("context_valid_at_eval") is False)
                 per[g] = {k: v / cnt for k, v in arr.items()}
-            f = 1 - share(per, "xair") / share(per, "freshness_only")
-            rnd = random_gate(per["freshness_only"], f)
-            d = per["xair"]["reward"] - rnd
-            out[name][s] = {"revoked_fraction": f,
-                            "random_minus_freshness_only": float((rnd - per["freshness_only"]["reward"]).mean()),
-                            "xair_minus_random": {"delta": float(d.mean()), "ci95_frame": q(d[idx].mean(axis=1))}}
+            revoke = -MU * per["xair"]["valid_correct"]
+            res = {"invalid_share": float(per["xair"]["invalid"].mean()),
+                   "U_xair": float(per["xair"]["reward"].mean())}
+
+            def ci(d):
+                return {"delta": float(d.mean()), "ci95_frame": q(d[idx].mean(axis=1))}
+
+            res["xair_minus_freshness_only"] = ci(per["xair"]["reward"] - per["freshness_only"]["reward"])
+            res["xair_minus_schema_freshness"] = ci(per["xair"]["reward"] - per["schema_freshness"]["reward"])
+            res["xair_minus_revoke_all"] = ci(per["xair"]["reward"] - revoke)
+            for label, chk, base in (("both_steps", "xair", "freshness_only"),
+                                     ("schema_step", "schema_freshness", "freshness_only"),
+                                     ("precondition_step", "xair", "schema_freshness")):
+                f = 1 - share(per, chk) / share(per, base)
+                rnd = random_gate(per[base], f)
+                res[label] = {"revoked_fraction": f, "check_minus_random": ci(per[chk]["reward"] - rnd),
+                              "random_minus_base": float((rnd - per[base]["reward"]).mean())}
+            out[name][sname] = res
         print(f"[matched] {name} done", flush=True)
     return out
 
