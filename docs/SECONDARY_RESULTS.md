@@ -84,7 +84,7 @@ Decisions of all five models; lenient = freshness-only, strict = full XAIR. Sour
 
 Re-selecting and re-training under other weights shows where learning can matter. At λ = 1 the best
 fixed budget becomes `w = 8000` ms strict (U = −0.119, WRR 0.14) and LinUCB improves on it by 0.026
-(U = −0.093, a point estimate over five seeds) by publishing more (WRR 0.38), whereas Q-learning, with
+(U = −0.093, a point estimate over five seeds; its WRR is 0.38), whereas Q-learning, with
 its coarser state, does not (−0.180). At λ = 2 the best fixed budget again revokes everything and
 LinUCB is 0.011 better; at λ = 5 revoke-all is selected for every `p_drift ∈ {0.1, 0.25, 0.5}`.
 Re-adding ground-truth severity as a privileged feature raises LinUCB to U = −0.085, recovering 0.125
