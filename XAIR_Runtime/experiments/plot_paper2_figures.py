@@ -360,7 +360,7 @@ def plot_architecture_diagram(dest: Path) -> None:
     box(0.05, 1.65, 2.0, 1.1, "MES/OPC UA", "plant state", "input", tfs=7.2)
     box(5.4, 1.75, 2.6, 0.95, "Validity budget", "window $w$, strictness", "budget")
     box(9.4, 1.55, 2.6, 1.15, "Plant context", "snapshot $C(t)$", "plant")
-    box(2.4, 0.0, 2.6, 0.95, "Drift", "drift $p$, $\\tau$, rate $r$", "revoke")
+    box(2.4, 0.0, 2.6, 0.95, "Drift", "drift $p_{\\mathrm{drift}}$, $\\tau$, rate $r$", "revoke")
 
     path([(2.05, 2.45), (2.18, 2.45), (2.18, 3.65), (4.65, 3.65), (4.65, 4.2)], label="prompt context",
          at=(2.3, 3.88), ha="left")
