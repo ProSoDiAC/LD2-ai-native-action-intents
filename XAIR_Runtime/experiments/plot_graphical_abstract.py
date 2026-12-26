@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Graphical abstract: problem -> release-time gate -> outcomes, plus one small gain-vs-drift chart.
+"""Graphical abstract: problem -> release-time gate -> outcomes, plus the checked accuracy of each producer against the reject-option threshold.
 
-Reads ``paper2_drift_timing.json`` (run_paper2_drift_timing.py) and ``paper2_matched_revocation.json``
-(run_paper2_matched_revocation.py); plots the utility gain of full XAIR over freshness-only release and
-over a context-blind revocation of the same volume (VLM producer) at the Poisson drift rates. Writes
+Reads ``paper2_v3_v3.json`` (run_paper2_v3.py): reference-cell gain of full XAIR over freshness-only and of a
+context-blind revocation of the same volume, and checked accuracy a under C0 per producer. Writes
 ``graphical_abstract.{png,pdf}`` to --out.
 
     python experiments/plot_graphical_abstract.py --out ../journal/submission
@@ -53,11 +52,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=RESULTS_DIR / "figures")
     args = ap.parse_args()
-    cells = json.loads((RESULTS_DIR / "paper2_drift_timing.json").read_text())["cells"][PRODUCER]
-    matched = json.loads((RESULTS_DIR / "paper2_matched_revocation.json").read_text())["drift_timing"][PRODUCER]
+    v3 = json.loads((RESULTS_DIR / "paper2_v3_v3.json").read_text())["v3"]
+    rm = v3["reference_models"]
+    ref = v3["reference"]["C0"]
     plt.rcParams.update({"font.family": "DejaVu Sans", "pdf.fonttype": 42, "ps.fonttype": 42})
 
-    fig = plt.figure(figsize=(10.0, 4.0))
+    fig = plt.figure(figsize=(11.0, 4.0))
     ax = fig.add_axes((0, 0, 1, 1))
     ax.set_xlim(0, 25)
     ax.set_ylim(0, 10)
@@ -79,24 +79,30 @@ def main() -> int:
     arrow(ax, (12.9, 5.0), (14.2, 4.65), "#a07800")
     arrow(ax, (12.9, 3.6), (14.2, 2.3), VERM)
 
-    # small chart
-    cx = fig.add_axes((0.815, 0.24, 0.16, 0.50))
-    xs = [r for _, r in RATES]
-    gain = [cells[s]["xair"]["U"] - cells[s]["freshness_only"]["U"] for s, _ in RATES]
-    vs_random = [matched[s]["both_steps"]["check_minus_random"]["delta"] for s, _ in RATES]
-    cx.plot(xs, gain, color=BLUE, marker="o", lw=2.6, ms=8, label="vs. freshness-only")
-    cx.plot(xs, vs_random, color=VERM, marker="s", lw=2.6, ms=7, ls="--", label="vs. random revocation\nof equal volume")
-    cx.legend(fontsize=8.6, frameon=False, loc="upper left", handlelength=1.8, borderaxespad=0.2)
-    cx.set_xscale("log")
-    cx.set_xticks(xs, [f"{r:g}" for r in xs])
-    cx.minorticks_off()
-    cx.set_ylim(0, max(gain) * 1.55)
-    cx.set_xlabel("Drift rate (per s)", fontsize=12.6)
-    cx.set_ylabel("Utility gain of full XAIR", fontsize=12.6)
-    cx.tick_params(labelsize=11.5)
-    cx.grid(color="#e5e5e5")
+    # what the gate adds over an age check, and what revoking the same volume at random adds
+    gain = ref["xair"]["U"] - ref["freshness_only"]["U"]
+    rnd = gain - ref["xair_vs_random"]["delta"]
+    ax.text(10.1, 1.85, f"gain over an age check: {gain:.2f}", ha="center", fontsize=11.6, color=INK)
+    ax.text(10.1, 1.05, f"random revocation of equal volume: {rnd:.2f}", ha="center", fontsize=11.6, color=VERM)
+
+    # small chart: checked accuracy against the reject-option threshold (C0)
+    cx = fig.add_axes((0.845, 0.17, 0.13, 0.58))
+    prods = [("qwen2.5vl:7b", "Qwen 7B", VERM), ("qwen2.5vl:3b", "Qwen 3B", VERM),
+             ("gemma3:12b", "Gemma 3", VERM), ("llama3.2-vision:11b", "Llama 3.2", VERM),
+             ("edge_detector", "Edge TPU det.", BLUE), ("detector", "PatchCore", BLUE)]
+    names = [n for _, n, _ in prods][::-1]
+    vals = [rm[k]["C0"]["xair"]["checked_acc"] for k, _, _ in prods][::-1]
+    cols = [c for _, _, c in prods][::-1]
+    cx.barh(range(len(vals)), vals, color=cols, height=0.62)
+    cx.axvline(5 / 7, color=INK, lw=2.0, ls="--")
+    cx.text(5 / 7 + 0.02, len(vals) - 0.35, "5/7", fontsize=11.5, color=INK, va="bottom")
+    cx.set_yticks(range(len(vals)), names, fontsize=11.0)
+    cx.set_xlim(0, 1)
+    cx.set_xticks([0, 0.5, 1], ["0", "0.5", "1"])
+    cx.set_xlabel("Accuracy of releases", fontsize=11.5)
+    cx.tick_params(axis="x", labelsize=11)
     cx.spines[["top", "right"]].set_visible(False)
-    fig.text(0.865, 0.84, "Gain vs. drift rate", ha="center", fontsize=14.3, fontweight="bold", color=INK)
+    fig.text(0.865, 0.86, "Release pays above 5/7", ha="center", fontsize=14.3, fontweight="bold", color=INK)
     args.out.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
         fig.savefig(args.out / f"graphical_abstract.{ext}", dpi=300)
