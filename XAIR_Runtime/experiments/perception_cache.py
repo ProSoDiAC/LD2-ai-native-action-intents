@@ -33,6 +33,7 @@ from experiments.paper2_common import (  # noqa: E402
     CACHE_DIR,
     DATASET_ROOT,
     load_manifest,
+    v3_episode,
 )
 from xair.ai.ollama_client import OllamaClient  # noqa: E402
 from xair.ai.structured_intent import (  # noqa: E402
@@ -156,7 +157,7 @@ def probe_vision(client: OllamaClient, model: str, image: Path) -> tuple[bool, s
     return True, summary[:120]
 
 
-def reference_frames(episodes: list[dict], seed: int = 20260812) -> dict[str, str]:
+def reference_frames(episodes: list[dict], seed: int = 20260812, only: set[str] | None = None) -> dict[str, str]:
     """
     Pick one fixed known-good frame per category, used as the reference for `blind_ref`.
 
@@ -166,7 +167,7 @@ def reference_frames(episodes: list[dict], seed: int = 20260812) -> dict[str, st
     """
     by_category: dict[str, list[dict]] = {}
     for ep in episodes:
-        if not ep.get("defect_present"):
+        if not ep.get("defect_present") and (only is None or ep["frame_id"] in only):
             by_category.setdefault(ep.get("category", ""), []).append(ep)
 
     chosen: dict[str, str] = {}
@@ -218,6 +219,7 @@ def plan_jobs(
     variants: list[str],
     primary_model: str,
     limit: int | None,
+    variants_all_models: bool = False,
 ) -> list[tuple[dict, str, str]]:
     """
     Build the work list, grouped by model.
@@ -234,7 +236,7 @@ def plan_jobs(
     jobs: list[tuple[dict, str, str]] = []
     pool = stratified_subset(episodes, limit) if limit else episodes
     for model in models:
-        model_variants = variants if model == primary_model else ["blind"]
+        model_variants = variants if (model == primary_model or variants_all_models) else ["blind"]
         for variant in model_variants:
             for ep in pool:
                 jobs.append((ep, model, variant))
@@ -250,6 +252,7 @@ def run_campaign(
     out_path: Path,
     limit: int | None = None,
     progress_every: int = 25,
+    variants_all_models: bool = False,
 ) -> dict:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     _, done = load_cache(out_path)
@@ -262,6 +265,7 @@ def run_campaign(
         variants=variants,
         primary_model=primary_model,
         limit=limit,
+        variants_all_models=variants_all_models,
     )
     pending = [
         j
@@ -276,6 +280,12 @@ def run_campaign(
     )
 
     references = reference_frames(episodes)
+    # The clean few-shot variant draws its known-good exemplar from the training split only.
+    from experiments.paper2_splits import load_split
+    train_ids = {f for f, s in load_split().items() if s == "train"}
+    # The episodes passed in may be one split only (--split test), so draw from the full manifest.
+    from experiments.paper2_common import load_manifest as _load_manifest
+    references_v3 = reference_frames(_load_manifest(), only=train_ids)
     stats: Counter[str] = Counter()
     started = time.perf_counter()
     latencies: list[float] = []
@@ -291,12 +301,16 @@ def run_campaign(
                 client.unload(active_model)
                 print(f"[perception] switched {active_model} -> {model}", flush=True)
             active_model = model
+            if variant in ("blind_v3", "blind_v3_ref"):
+                episode = v3_episode(episode)
 
             image = DATASET_ROOT / episode.get("path", "")
-            ref_rel = references.get(episode.get("category", ""))
+            ref_rel = (references_v3 if variant == "blind_v3_ref" else references).get(episode.get("category", ""))
             # Never hand a frame back to itself as its own known-good reference.
             if ref_rel == episode.get("path"):
                 ref_rel = None
+            if variant == "blind_v3_ref" and not ref_rel:
+                raise SystemExit(f"no training reference for category {episode.get('category')}")
             result = producer.produce(
                 episode,
                 variant=variant,
@@ -384,6 +398,8 @@ def main() -> int:
                         help=f"also run {TEXT_ONLY_CONTROL} as a blind floor control")
     parser.add_argument("--limit", type=int, default=None, help="cap on frames, for smoke runs")
     parser.add_argument("--tag", default="phase_p")
+    parser.add_argument("--variants-all-models", action="store_true",
+                        help="run every listed variant on every model (clean v3 campaign)")
     parser.add_argument("--split", choices=("train", "test"), default=None,
                         help="restrict to one partition of the frame split")
     parser.add_argument("--probe-only", action="store_true",
@@ -447,6 +463,7 @@ def main() -> int:
         primary_model=args.primary_model,
         out_path=cache_path(args.tag),
         limit=args.limit,
+        variants_all_models=args.variants_all_models,
     )
 
     out["probes"] = probes

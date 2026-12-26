@@ -1,0 +1,143 @@
+{
+  "method": "PatchCore-style kNN on int8 MobileNetV2 block_6+block_13 features (ImageNet), 224 px, PCA 64, k-center coreset 2000",
+  "bank_images_per_category": 100,
+  "seed": 0,
+  "tensorflow": "2.21.0",
+  "categories": {
+    "mvtec_ad/bottle": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 209.31502040300984
+    },
+    "mvtec_ad/cable": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 269.8405702459859
+    },
+    "mvtec_ad/capsule": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 364.9329805949819
+    },
+    "mvtec_ad/carpet": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 277.89318934397306
+    },
+    "mvtec_ad/grid": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 257.42340367200086
+    },
+    "mvtec_ad/hazelnut": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 214.60693861101754
+    },
+    "mvtec_ad/leather": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 169.00139858399052
+    },
+    "mvtec_ad/metal_nut": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 163.96205216500675
+    },
+    "mvtec_ad/pill": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 163.63292016199557
+    },
+    "mvtec_ad/screw": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 169.44120777200442
+    },
+    "mvtec_ad/tile": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 169.15183053602232
+    },
+    "mvtec_ad/toothbrush": {
+      "bank_images": 35,
+      "bank_patches": 2000,
+      "fit_s": 81.57919264101656
+    },
+    "mvtec_ad/transistor": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 172.3479338749894
+    },
+    "mvtec_ad/wood": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 146.78114634001395
+    },
+    "mvtec_ad/zipper": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 197.0012924420298
+    },
+    "visa/candle": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 157.08852650795598
+    },
+    "visa/capsules": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 163.92425195896067
+    },
+    "visa/cashew": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 168.45769126701634
+    },
+    "visa/chewinggum": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 158.18577434303006
+    },
+    "visa/fryum": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 164.78111960802926
+    },
+    "visa/macaroni1": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 164.81795416399837
+    },
+    "visa/macaroni2": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 174.18488021101803
+    },
+    "visa/pcb1": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 208.94947390805464
+    },
+    "visa/pcb2": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 227.60111418005545
+    },
+    "visa/pcb3": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 176.18787628499558
+    },
+    "visa/pcb4": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 169.48526025697356
+    },
+    "visa/pipe_fryum": {
+      "bank_images": 100,
+      "bank_patches": 2000,
+      "fit_s": 180.0460994609748
+    }
+  }
+}

@@ -29,6 +29,8 @@ _PROMPT_DIR = Path(__file__).resolve().parent / "prompts"
 
 BLIND_PROMPT = _PROMPT_DIR / "ais_blind.txt"
 LEAKY_PROMPT = _PROMPT_DIR / "ais_leaky_control.txt"
+# Clean prompt of the 2026-12 revision ("blind_v3"): no defect.absent path anywhere.
+BLIND_V3_PROMPT = _PROMPT_DIR / "ais_blind_v3.txt"
 
 ACTION_TYPES = (
     "ACCEPT",
@@ -93,18 +95,30 @@ USE_CASES_V2 = {
     ),
 }
 
+# Clean task texts (variant "blind_v3", 2026-12 revision). As v2, except that UC2 is shown
+# with the MES reporting line.state = PAUSED (see experiments.paper2_common.v3_episode), so
+# the task text and the displayed plant state agree, and no context path exposes the label.
+USE_CASES_V3 = dict(USE_CASES_V2)
+USE_CASES_V3["uc2_restart"] = (
+    "The line is paused and being considered for restart. Choose RESUME if the part is "
+    "fine, or STOP if it is defective."
+)
+V3_VARIANTS = frozenset({"blind_v3", "blind_v3_ref"})
+# "blind_v3_ref" adds one known-good image of the same category, drawn from the training split:
+# the few-normal-shot setting of anomaly detection, the same supervision the detectors get.
+
 # Only variants listed here are permitted to see ground-truth labels.
 LEAKY_VARIANTS = frozenset({"leaky"})
 # Variants that receive a second, known-good image of the same part category. This is how
 # industrial anomaly detection is normally posed to a VLM, and it separates "this model
 # cannot judge this part" from "this model was never shown what nominal looks like".
-REFERENCE_VARIANTS = frozenset({"blind_ref", "blind_ref_constrained"})
+REFERENCE_VARIANTS = frozenset({"blind_ref", "blind_ref_constrained", "blind_v3_ref"})
 # Variants decoded under a JSON schema (grammar-constrained decoding). The prompt is the plain
 # blind one; only the decoder changes, so malformed output becomes impossible by construction.
 CONSTRAINED_VARIANTS = frozenset({"blind_constrained", "blind_ref_constrained"})
 PROMPT_VARIANTS = (
     "blind", "blind_cot", "blind_noctx", "blind_ref", "leaky", "blind_v2", "blind_constrained",
-    "blind_ref_constrained",
+    "blind_ref_constrained", "blind_v3", "blind_v3_ref",
 )
 
 # Preconditions restricted to the documented paths, operators and literal domains.
@@ -216,6 +230,7 @@ class PerceptionResult:
     prompt_hash: str = ""
     evidence: dict = field(default_factory=dict)
     error: str | None = None
+    ollama_timing: dict = field(default_factory=dict)
 
     def to_json(self) -> dict:
         return {
@@ -246,6 +261,7 @@ class PerceptionResult:
             "prompt_hash": self.prompt_hash,
             "evidence": self.evidence,
             "error": self.error,
+            "ollama_timing": self.ollama_timing,
         }
 
     @classmethod
@@ -329,8 +345,11 @@ class StructuredIntentProducer:
         self.client = client or OllamaClient()
         self.blind_system = BLIND_PROMPT.read_text()
         self.leaky_system = LEAKY_PROMPT.read_text()
+        self.blind_v3_system = BLIND_V3_PROMPT.read_text()
 
     def system_prompt(self, variant: str) -> str:
+        if variant in V3_VARIANTS:
+            return self.blind_v3_system
         return self.leaky_system if variant in LEAKY_VARIANTS else self.blind_system
 
     def build_user_prompt(self, episode: dict, *, variant: str, use_case: str) -> str:
@@ -353,7 +372,8 @@ class StructuredIntentProducer:
                 "and judge the second part only."
             )
 
-        tasks = USE_CASES_V2 if variant == "blind_v2" else USE_CASES
+        tasks = (USE_CASES_V2 if variant == "blind_v2"
+                 else USE_CASES_V3 if variant in V3_VARIANTS else USE_CASES)
         parts.append(f"Task: {tasks.get(use_case, tasks['uc1_triage'])}")
 
         if variant in LEAKY_VARIANTS:
@@ -440,6 +460,9 @@ class StructuredIntentProducer:
         base.latency_ms = resp.latency_ms
         base.model = resp.model
         base.raw_content = resp.content[:4000]
+        base.ollama_timing = {k: resp.raw.get(k) for k in (
+            "total_duration", "load_duration", "prompt_eval_count", "prompt_eval_duration",
+            "eval_count", "eval_duration") if k in (resp.raw or {})}
 
         try:
             parsed = _extract_json(resp.content)

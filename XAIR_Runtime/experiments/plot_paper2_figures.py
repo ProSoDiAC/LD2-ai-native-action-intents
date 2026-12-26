@@ -219,6 +219,9 @@ def plot_anchoring_timeline(dest: Path) -> None:
             color="#1a5276",
             bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#2980b9", linewidth=1.0),
         )
+        if anchor == "emission":
+            ax.text(t_drift + 0.08, 1.12, "drift precedes $t_d$:\nthe window never sees it", fontsize=6.8,
+                    color=OKABE["vermillion"], ha="left", va="center")
         ax.set_yticks([])
         ax.text(6.15, 1.33, title, fontsize=7.5, ha="right", va="center", fontweight="bold")
         ax.set_xlim(-0.2, 6.2)
@@ -345,7 +348,7 @@ def plot_architecture_diagram(dest: Path) -> None:
     box(8.4, 3.95, 2.6, 2.1, "XAIR gate", "validate $t_v$,\nrecheck $t_g$", "gate")
     box(11.4, 5.0, 1.55, 0.95, "Publish", "", "publish")
     box(13.2, 4.85, 2.25, 1.25, "Middleware", "publish at $t_m$", "plant")
-    box(11.4, 3.6, 1.55, 0.95, "Revoke", "", "revoke")
+    box(11.4, 3.6, 1.55, 0.95, "Revoke", "fallback", "revoke")
     box(13.2, 3.6, 2.25, 0.95, "Audit log", "", "input")
 
     path([(2.05, 5.1), (2.4, 5.1)])
@@ -358,7 +361,7 @@ def plot_architecture_diagram(dest: Path) -> None:
 
     # Context row
     box(0.05, 1.65, 2.0, 1.1, "MES/OPC UA", "plant state", "input", tfs=7.2)
-    box(5.4, 1.75, 2.6, 0.95, "Validity budget", "window $w$, strictness", "budget")
+    box(5.4, 1.75, 2.6, 0.95, "Integrator", "declared predicates $M$", "budget")
     box(9.4, 1.55, 2.6, 1.15, "Plant context", "snapshot $C(t)$", "plant")
     box(2.4, 0.0, 2.6, 0.95, "Drift", "drift $p_{\\mathrm{drift}}$, $\\tau$, rate $r$", "revoke")
 
@@ -368,9 +371,8 @@ def plot_architecture_diagram(dest: Path) -> None:
          at=(6.2, 1.38))
     path([(5.0, 0.48), (11.3, 0.48), (11.3, 1.55)], color=pal["revoke"][1], label="context patch",
          at=(8.1, 0.66))
-    path([(6.7, 4.2), (6.7, 2.7)], color=pal["budget"][1], label="features", at=(6.85, 3.2), ha="left")
     path([(8.0, 2.22), (8.95, 2.22), (8.95, 3.95)], color=pal["budget"][1],
-         label="$w$", at=(9.1, 3.2), ha="left")
+         label="$M$, $w$", at=(9.1, 3.2), ha="left")
     path([(10.45, 2.7), (10.45, 3.95)], color=pal["plant"][1], label="read $C$, $\\nu_R$", at=(10.6, 3.2),
          ha="left")
 

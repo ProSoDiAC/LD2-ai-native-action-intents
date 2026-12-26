@@ -1,0 +1,129 @@
+{
+  "test_frames": 612,
+  "test_accuracy": 0.7091503267973857,
+  "defect_balanced_accuracy": 0.7902062791765925,
+  "calibration": {
+    "mvtec_ad/bottle": {
+      "image_threshold": 4.138839244842529,
+      "area_cut": 0.061224489795918366
+    },
+    "mvtec_ad/cable": {
+      "image_threshold": 5.72238302230835,
+      "area_cut": 0.05102040816326531
+    },
+    "mvtec_ad/capsule": {
+      "image_threshold": 2.5216803550720215,
+      "area_cut": 0.02040816326530612
+    },
+    "mvtec_ad/carpet": {
+      "image_threshold": 3.4871013164520264,
+      "area_cut": 0.015306122448979591
+    },
+    "mvtec_ad/grid": {
+      "image_threshold": 4.628716945648193,
+      "area_cut": 0.025510204081632654
+    },
+    "mvtec_ad/hazelnut": {
+      "image_threshold": 5.757249355316162,
+      "area_cut": 0.025510204081632654
+    },
+    "mvtec_ad/leather": {
+      "image_threshold": 3.7578256130218506,
+      "area_cut": 0.05612244897959184
+    },
+    "mvtec_ad/metal_nut": {
+      "image_threshold": 4.791447639465332,
+      "area_cut": 0.05612244897959184
+    },
+    "mvtec_ad/pill": {
+      "image_threshold": 3.6872267723083496,
+      "area_cut": 0.02040816326530612
+    },
+    "mvtec_ad/screw": {
+      "image_threshold": 3.9621176719665527,
+      "area_cut": 0.030612244897959183
+    },
+    "mvtec_ad/tile": {
+      "image_threshold": 5.282191753387451,
+      "area_cut": 0.00510204081632653
+    },
+    "mvtec_ad/toothbrush": {
+      "image_threshold": 3.2853779792785645,
+      "area_cut": 0.0663265306122449
+    },
+    "mvtec_ad/transistor": {
+      "image_threshold": 4.413752555847168,
+      "area_cut": 0.0663265306122449
+    },
+    "mvtec_ad/wood": {
+      "image_threshold": 4.806344985961914,
+      "area_cut": 0.061224489795918366
+    },
+    "mvtec_ad/zipper": {
+      "image_threshold": 2.8634071350097656,
+      "area_cut": 0.025510204081632654
+    },
+    "visa/candle": {
+      "image_threshold": 2.597782611846924,
+      "area_cut": 0.00510204081632653
+    },
+    "visa/capsules": {
+      "image_threshold": 5.7978973388671875,
+      "area_cut": 0.01020408163265306
+    },
+    "visa/cashew": {
+      "image_threshold": 3.536893129348755,
+      "area_cut": 0.00510204081632653
+    },
+    "visa/chewinggum": {
+      "image_threshold": 5.74854040145874,
+      "area_cut": 0.01020408163265306
+    },
+    "visa/fryum": {
+      "image_threshold": 3.3739147186279297,
+      "area_cut": 0.03571428571428571
+    },
+    "visa/macaroni1": {
+      "image_threshold": 3.3551719188690186,
+      "area_cut": 0.015306122448979591
+    },
+    "visa/macaroni2": {
+      "image_threshold": 4.551198482513428,
+      "area_cut": 0.015306122448979591
+    },
+    "visa/pcb1": {
+      "image_threshold": 3.574496269226074,
+      "area_cut": 0.02040816326530612
+    },
+    "visa/pcb2": {
+      "image_threshold": 3.3221893310546875,
+      "area_cut": 0.015306122448979591
+    },
+    "visa/pcb3": {
+      "image_threshold": 3.2999379634857178,
+      "area_cut": 0.025510204081632654
+    },
+    "visa/pcb4": {
+      "image_threshold": 3.3859965801239014,
+      "area_cut": 0.030612244897959183
+    },
+    "visa/pipe_fryum": {
+      "image_threshold": 3.2324626445770264,
+      "area_cut": 0.05102040816326531
+    }
+  },
+  "device": {
+    "frames": 612,
+    "score_abs_diff_max": 0.6450371742248535,
+    "score_rel_diff_median": 0.009580175886930949,
+    "same_defect_decision": 0.9705882352941176,
+    "latency_ms_p5_p50_p95": [
+      325.98269201116636,
+      359.0498460107483,
+      452.98984699184075
+    ],
+    "tpu_ms_median": 36.71838447917253,
+    "preprocess_ms_median": 126.46957696415484,
+    "knn_ms_median": 193.0785384902265
+  }
+}

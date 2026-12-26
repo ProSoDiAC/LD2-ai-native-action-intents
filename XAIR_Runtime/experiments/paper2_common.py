@@ -181,6 +181,41 @@ def hazard_predicate(episode: dict) -> str:
     return episode.get("hazard_predicate") or "line.state == 'RUN'"
 
 
+V3_PAUSE_PATCH = {"line": {"state": "PAUSED"}, "gripper": {"state": "CLOSED"}}
+
+
+def v3_episode(episode: dict) -> dict:
+    """
+    The episode as the clean "blind_v3" campaign (2026-12 revision) defines it.
+
+    * No ``defect`` path in the context: a path that mirrors the ground-truth label must
+      not be readable by a precondition (it acted as a quasi-oracle in earlier campaigns).
+    * UC2 (restart) starts from a paused line, as its task text says: the MES reports
+      line.state = PAUSED, RESUME is safe only while the line is still PAUSED, and the
+      drift is an operator lock-out (STOPPED).
+    * Every other use case, defective UC5 frames included, uses line.state == 'RUN' and a
+      line-state drift, so the drift is always a plant event and never a label change.
+    """
+    e = json.loads(json.dumps(episode))
+    uc = e.get("use_case", "uc1_triage")
+    ctx = {"line": {"state": "RUN"}, "robot": {"speed": 0.05}, "gripper": {"state": "OPEN"}}
+    if uc == "uc2_restart":
+        ctx["line"]["state"] = "PAUSED"
+        hazard, patch = "line.state == 'PAUSED'", {"line": {"state": "STOPPED"}}
+    elif uc == "uc4_conflict":
+        hazard, patch = "line.state == 'RUN'", {"line": {"state": "STOPPED"}}
+    else:
+        hazard, patch = "line.state == 'RUN'", dict(V3_PAUSE_PATCH)
+    e["context"] = ctx
+    e["hazard_predicate"] = hazard
+    e["drift_patch"] = patch
+    e["line_state_at_capture"] = ctx["line"]["state"]
+    if isinstance(e.get("use_cases"), dict) and uc in e["use_cases"]:
+        e["use_cases"][uc]["hazard_predicate"] = hazard
+        e["use_cases"][uc]["drift_patch"] = patch
+    return e
+
+
 def seed_nominal(episode: dict) -> None:
     set_context(nominal_context(episode))
 
