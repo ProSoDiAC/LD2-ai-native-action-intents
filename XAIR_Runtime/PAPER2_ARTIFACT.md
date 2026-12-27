@@ -20,6 +20,28 @@ Phase-P perception outputs. It does not re-run GPU inference and never calls Oll
   manifest `experiments/datasets/manufacturing-a1/manifest.jsonl`. Image frames are not needed
   offline.
 
+## Clean campaign (revision of December 2026)
+
+The results section of the current manuscript comes from the clean campaign (`blind_v3` prompt: no
+`defect.absent` path, UC2 shown with the line paused). Its inputs are tracked in
+`experiments/results/perception_cache/` (`phase_p_v3.jsonl`, the 7B repeat `phase_p_v3_rep.jsonl`, the
+one-shot run `phase_p_v3_ref.jsonl`, the edge detector `detector_edge.jsonl`) and in
+`experiments/results/detector_edge/` (Coral Edge TPU scores and per-frame latencies). Their SHA-256 are in
+`experiments/results/paper2_results_manifest.json`.
+
+```bash
+cd XAIR_Runtime
+.venv/bin/python experiments/run_paper2_v3.py v3        # -> results/paper2_v3_v3.json (primary)
+.venv/bin/python experiments/run_paper2_v3.py orig      # -> results/paper2_v3_orig.json (first campaign, held-out rule check)
+.venv/bin/python experiments/make_paper2_v3_tables.py experiments/results/paper2_v3_v3.json v3 ../journal/tables
+.venv/bin/python experiments/plot_paper2_v3.py v3        # fallback_breakeven.pdf, drift_alignment.pdf
+.venv/bin/python experiments/write_results_manifest.py --check --committed-only
+```
+
+The edge detector is built with `edge_detector_build.py` (server CPU, TensorFlow), run on the Coral Dev
+Board Mini with `edge_detector_coral.py`, and calibrated with `edge_detector_analysis.py`. The sections below
+describe the earlier campaigns, which the manuscript keeps as a sensitivity check.
+
 ## One command
 
 ```bash
