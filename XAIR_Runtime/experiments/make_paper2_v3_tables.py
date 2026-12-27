@@ -85,8 +85,11 @@ def table_grounding(r):
     for m in order:
         x = g.get(m) or r["grounding"][m]
         best = max(x["majority_margins"], key=lambda z: z["baseline"])
-        lo = min(z["cat_ci"][0] for z in x["majority_margins"])
-        hi = max(z["cat_ci"][1] for z in x["majority_margins"])
+        # interval against the best baseline only; where two tie-break rules reach the same best
+        # baseline, the outer bounds of their intervals (per-rule intervals are in the JSON)
+        tops = [z for z in x["majority_margins"] if abs(z["baseline"] - best["baseline"]) < 1e-12]
+        lo = min(z["cat_ci"][0] for z in tops)
+        hi = max(z["cat_ci"][1] for z in tops)
         vlm = m in VLMS
         rows.append(" & ".join([
             NAMES[m], str(x["n"]),

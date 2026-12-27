@@ -22,6 +22,13 @@ Phase-P perception outputs. It does not re-run GPU inference and never calls Oll
 
 ## Clean campaign (revision of December 2026)
 
+Records outside the analysed sets. `phase_p_v3.jsonl` holds 615 records of the 7B model (the 612 test
+frames plus 3 training frames) and Gemma records on some frames outside the 200-frame subset. The analyses keep only the 612 test frames and the 200-frame
+subset; `defect_rule_all_7b_frames` in `paper2_checked_accuracy_ci.json` is the only quantity computed on
+all 615 records, and the manuscript reports `defect_rule_test` instead. Failed HTTP calls (four for the
+3B model, in `phase_p_v3.errors.jsonl`) are excluded; outputs that are not valid JSON (11 of Llama, 5 of
+Gemma, in the same file) count as malformed intents.
+
 The results section of the current manuscript comes from the clean campaign (`blind_v3` prompt: no
 `defect.absent` path, UC2 shown with the line paused). Its inputs are tracked in
 `experiments/results/perception_cache/` (`phase_p_v3.jsonl`, the 7B repeat `phase_p_v3_rep.jsonl`, the
