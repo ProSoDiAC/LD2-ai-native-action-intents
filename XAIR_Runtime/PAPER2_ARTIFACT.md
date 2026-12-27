@@ -35,6 +35,7 @@ cd XAIR_Runtime
 .venv/bin/python experiments/run_paper2_v3.py orig      # -> results/paper2_v3_orig.json (first campaign, held-out rule check)
 .venv/bin/python experiments/make_paper2_v3_tables.py experiments/results/paper2_v3_v3.json v3 ../journal/tables
 .venv/bin/python experiments/plot_paper2_v3.py v3        # fallback_breakeven.pdf, drift_alignment.pdf
+.venv/bin/python experiments/checked_accuracy_ci.py     # -> results/paper2_checked_accuracy_ci.json (intervals of a, Sec. 6.3)
 .venv/bin/python experiments/write_results_manifest.py --check --committed-only
 ```
 
