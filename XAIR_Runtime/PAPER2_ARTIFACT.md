@@ -1,7 +1,7 @@
 # Paper 2 artifact (B1–B5)
 
-Manuscript: *Release-Time Validation of Vision-Language Model Actions in Cyber-Physical Systems:
-Replay and Software-in-the-Loop Evaluation*.
+Manuscript: *When Should a Vision-Language Model Act? Release-Time Validation of AI Actions in
+Cyber-Physical Systems*.
 Public repository: https://github.com/ProSoDiAC/LD2-ai-native-action-intents
 
 This artifact reproduces every offline (CPU) number of the manuscript from the cached

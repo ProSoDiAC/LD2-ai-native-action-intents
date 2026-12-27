@@ -47,7 +47,9 @@ def n(x, d=2, sign=False):
 def ci(c, d=2, sign=True):
     if not c:
         return ""
-    a, b = (n(v, d, sign=sign).strip("$") for v in c)
+    # a bound that is not zero but rounds to zero is printed with one more decimal, so that the
+    # reader can see whether the interval excludes zero
+    a, b = (n(v, d + 1 if (v != 0 and round(v, d) == 0) else d, sign=sign).strip("$") for v in c)
     return f"{{\\scriptsize$[{a},{b}]$}}"
 
 
@@ -97,8 +99,12 @@ def table_grounding(r):
             n(x["defect_balanced_accuracy"], 2) if x.get("defect_balanced_accuracy") is not None else "--",
             n(x["age_ms_p5_p50_p95"][1] / 1000, 2),
         ]) + " \\\\")
-    if r.get("defect_rule_accuracy"):
-        rows.append(f"Defect-presence rule & & {n(r['defect_rule_accuracy'], 3)} & & & & & & & \\\\")
+    rule = r.get("defect_rule_accuracy")
+    ci_file = Path(__file__).resolve().parent / "results" / "paper2_checked_accuracy_ci.json"
+    if ci_file.is_file():  # the test split (612 frames), as in the text; written by checked_accuracy_ci.py
+        rule = json.loads(ci_file.read_text())["defect_rule_test"][1]
+    if rule:
+        rows.append(f"Defect-presence rule & & {n(rule, 3)} & & & & & & & \\\\")
     return "\n".join(rows)
 
 
