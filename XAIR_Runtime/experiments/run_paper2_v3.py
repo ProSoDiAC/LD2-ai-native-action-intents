@@ -356,7 +356,8 @@ def cell(decs: list[Decision], mix: dict, *, w=W_MS, cm="C0", weights=None, cat_
         if longer not in fr or shorter not in fr:
             continue
         f, rand = matched_random(longer, shorter)
-        out[f"random_{name}"] = {"f": f, "U": wmean(rand, W)}
+        out[f"random_{name}"] = {"f": f, "U": wmean(rand, W), "U_ci": ci(rand, fidx, W)}
+        contrast(f"random_{name}-{longer}", rand - fr[longer]["reward"])
         contrast(name, fr[shorter]["reward"] - rand)
     # break-even weight of xair (and declared) against revoke-all: D(lam) = D0 - lam * B
     for g in ("xair", "xair_declared", "freshness_only"):
@@ -529,7 +530,18 @@ def jobshop_cdf():
 
     def cdf(sample):
         return lambda t_s: bisect.bisect_right(sample, t_s) / len(sample)
-    return {"job_shop_one": cdf(one), "job_shop_all": cdf(allm)}
+    return {"job_shop_one": cdf(one), "job_shop_all": cdf(allm)}, {k: jobshop_summary(v) for k, v in
+                                                                   (("job_shop_one", one), ("job_shop_all", allm))}
+
+
+def jobshop_summary(sample: list[float]) -> dict:
+    """Quantiles (s) of the residual time to the next state change, as quoted in the methodology."""
+    fin = [x for x in sample if math.isfinite(x)]
+    q = np.quantile(fin, [0.05, 0.25, 0.5, 0.75, 0.95])
+    return {"draws": len(sample), "finite": len(fin), "seed": 0,
+            "quantiles_s": dict(zip(("p05", "p25", "p50", "p75", "p95"), map(float, q))),
+            "median_h": float(q[2]) / 3600.0, "median_min": float(q[2]) / 60.0,
+            "share_below_5s": sum(1 for x in sample if x < 5.0) / len(sample)}
 
 
 def timing_cell(decs, p_invalid, *, cm="C0", w=W_MS) -> dict:
@@ -705,7 +717,7 @@ def analyse(decs_all: list[Decision], label: str, *, detector=None, rep=None, sp
     res["poisson"] = {str(r): {cm: timing_cell(prim, (lambda rr: (lambda a: 1 - math.exp(-rr * a / 1000.0)))(r), cm=cm)
                                for cm in COST_MODELS} for r in (0.05, 0.2, 1.0)}
     try:
-        cdfs = jobshop_cdf()
+        cdfs, res["jobshop_quantiles"] = jobshop_cdf()
         res["jobshop"] = {k: timing_cell(prim, (lambda c: (lambda a: c(a / 1000.0)))(c)) for k, c in cdfs.items()}
     except Exception as exc:  # the log needs a download on first use
         res["jobshop"] = {"error": str(exc)[:200]}

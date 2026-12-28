@@ -41,10 +41,17 @@ cd XAIR_Runtime
 .venv/bin/python experiments/run_paper2_v3.py v3        # -> results/paper2_v3_v3.json (primary)
 .venv/bin/python experiments/run_paper2_v3.py orig      # -> results/paper2_v3_orig.json (first campaign, held-out rule check)
 .venv/bin/python experiments/make_paper2_v3_tables.py experiments/results/paper2_v3_v3.json v3 ../journal/tables
+                                                        # also -> results/paper2_holm_v3.json (Holm check of the table verdicts, Sec. 5.4)
 .venv/bin/python experiments/plot_paper2_v3.py v3        # fallback_breakeven.pdf, drift_alignment.pdf
 .venv/bin/python experiments/checked_accuracy_ci.py     # -> results/paper2_checked_accuracy_ci.json (intervals of a, Sec. 6.3)
 .venv/bin/python experiments/write_results_manifest.py --check --committed-only
 ```
+
+`paper2_v3_v3.json` also holds `jobshop_quantiles` (quantiles of the residual time to the next state change in
+the job-shop log, 50,000 draws, seed 0; quoted in Sec. 5.2) and, for every matched random revocation, its utility
+interval and its difference from the longer path (`random_<step>-<path>`, the Random row of the reference table).
+`paper2_holm_v3.json` lists every difference interval printed in the tables with a two-sided p-value from the
+normal approximation to the interval and its verdict before and after a Holm correction at 5%.
 
 The edge detector is built with `edge_detector_build.py` (server CPU, TensorFlow), run on the Coral Dev
 Board Mini with `edge_detector_coral.py`, and calibrated with `edge_detector_analysis.py`. The sections below

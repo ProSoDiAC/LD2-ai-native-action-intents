@@ -53,10 +53,18 @@ def ci(c, d=2, sign=True):
     return f"{{\\scriptsize$[{a},{b}]$}}"
 
 
+# every difference interval printed in a table, for the Holm check of the verdicts (paper2_holm.json)
+VERDICTS: dict = {}
+CURRENT = {"table": ""}
+
+
 def dl(cell, key, d=2, cat=False):
     x = cell.get(key)
     if not x:
         return "--"
+    if x.get("ci"):
+        sig = (round(x["delta"], 9), round(x["ci"][0], 9), round(x["ci"][1], 9))
+        VERDICTS.setdefault(sig, {"table": CURRENT["table"], "key": key, "delta": x["delta"], "ci": list(x["ci"])})
     s = f"{n(x['delta'], d, sign=True)} {ci(x.get('ci'), d)}"
     if cat and x.get("cat_ci"):
         s += f" & {ci(x['cat_ci'], d)}"
@@ -133,8 +141,10 @@ def table_reference(r):
         rows.append(f"{lab} & {n(p['U'], 2)} {ci(p['U_ci'])} & {n(p['SAR'], 3)} & {n(p['Adverse'], 3)} & "
                     f"{n(p['forgone'], 3)} & {d} \\\\")
     rnd = c["random_xair_vs_random"]
-    rows.insert(5, f"Random, $f{{=}}{rnd['f']:.2f}$ & {n(rnd['U'], 2)} & & & & "
-                   f"{n(rnd['U'] - c['freshness_only']['U'], 2, True)} & \\\\")
+    gain = c.get("random_xair_vs_random-freshness_only")
+    rows.insert(5, f"Random, $f{{=}}{rnd['f']:.2f}$ & {n(rnd['U'], 2)} {ci(rnd.get('U_ci'))} & & & & "
+                   + (dl(c, "random_xair_vs_random-freshness_only", cat=True) if gain
+                      else f"{n(rnd['U'] - c['freshness_only']['U'], 2, True)} & ") + " \\\\")
     return "\n".join(rows)
 
 
@@ -216,6 +226,7 @@ def main() -> int:
     for name, fn in (("grounding", table_grounding), ("reference", table_reference), ("fallback", table_fallback),
                      ("alignment", table_alignment), ("timing", table_timing), ("prevalence", table_prevalence),
                      ("timing_models", table_timing_models)):
+        CURRENT["table"] = name
         try:
             body = fn(r)
         except KeyError as exc:
@@ -223,7 +234,45 @@ def main() -> int:
             continue
         (outdir / f"tab_{name}_rows.tex").write_text(body + "\n")
         print(f"wrote {outdir / f'tab_{name}_rows.tex'}")
+    holm = holm_check(list(VERDICTS.values()))
+    out = Path(__file__).resolve().parent / "results" / f"paper2_holm_{camp}.json"
+    out.write_text(json.dumps(holm, indent=1) + "\n")
+    s = holm["summary"]
+    print(f"wrote {out}: {s['verdicts']} verdicts of {s['intervals']} intervals, {s['survive_holm']} survive Holm; "
+          f"lost: {s['lost']}")
     return 0
+
+
+def holm_check(items: list[dict], alpha: float = 0.05) -> dict:
+    """Holm step-down over the distinct difference intervals printed in the tables.
+
+    Two-sided p-values come from the normal approximation to each 95% frame-bootstrap interval
+    (se = width / 3.92). Degenerate intervals (zero width) are not verdicts and are left out.
+    """
+    from statistics import NormalDist
+    nd = NormalDist()
+    rows = []
+    for it in items:
+        lo, hi = it["ci"]
+        se = (hi - lo) / (2 * 1.959964)
+        if se <= 0:
+            continue
+        z = it["delta"] / se
+        rows.append({**it, "p": 2 * (1 - nd.cdf(abs(z))), "unadjusted": "level" if lo <= 0 <= hi
+                     else ("ahead" if lo > 0 else "behind")})
+    rows.sort(key=lambda x: x["p"])
+    m, stop = len(rows), False
+    for i, x in enumerate(rows):
+        thr = alpha / (m - i)
+        x["holm_threshold"] = thr
+        stop = stop or x["p"] > thr
+        x["holm"] = "level" if stop else ("ahead" if x["delta"] > 0 else "behind")
+    lost = [f"{x['table']}:{x['key']} {x['delta']:+.3f} [{x['ci'][0]:+.3f},{x['ci'][1]:+.3f}]"
+            for x in rows if x["unadjusted"] != "level" and x["holm"] == "level"]
+    return {"note": holm_check.__doc__.strip(), "alpha": alpha,
+            "summary": {"intervals": m, "verdicts": sum(x["unadjusted"] != "level" for x in rows),
+                        "survive_holm": sum(x["holm"] != "level" for x in rows), "lost": lost},
+            "rows": rows}
 
 
 if __name__ == "__main__":
